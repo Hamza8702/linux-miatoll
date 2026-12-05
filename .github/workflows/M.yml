@@ -45,7 +45,7 @@ jobs:
         working-directory: linux
         run: |
           make -j$(nproc --all) O=out ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" defconfig
-          ./scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/miatoll.config
+          ./scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/sm7125.config
           make -j$(nproc --all) O=out ARCH="$ARCH" CROSS_COMPILE="$CROSS_COMPILE" olddefconfig
 
       - name: Compile Image, DTBs and Modules with ccache
