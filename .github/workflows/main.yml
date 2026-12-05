@@ -1,0 +1,67 @@
+name: Build SM7125 Miatoll Kernel
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '*'
+    paths-ignore:
+      - '**.md'
+      - 'Documentation/**'
+
+env:
+  ARCH: arm64
+  CROSS_COMPILE: aarch64-linux-gnu-
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 2G
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache cpio flex \
+            gcc-aarch64-linux-gnu git kmod libelf-dev \
+            libncurses-dev libssl-dev lz4 python3 rsync \
+            tar xz-utils zstd device-tree-compiler zip
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: sm7125-miatoll-${{ github.ref_name }}
+          max-size: 2G
+
+      - name: Configure kernel (defconfig + sm7125.config)
+        run: |
+          mkdir -p out
+          make O=out defconfig sm7125.config
+          make O=out olddefconfig
+
+      - name: Build Image and DTBs
+        run: |
+          make O=out CC="ccache aarch64-linux-gnu-gcc" -j$(nproc) Image Image.gz dtbs
+
+      - name: Zip out/arch/arm64/boot directory
+        run: |
+          mkdir -p release
+          cp out/.config release/config-miatoll
+          cd out/arch/arm64/boot
+          zip -r "${{ github.workspace }}/release/arm64-boot-miatoll-${{ github.sha }}.zip" .
+          ls -lh "${{ github.workspace }}/release/"
+
+      - name: Upload Kernel Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arm64-boot-miatoll-${{ github.sha }}
+          path: release/
+          retention-days: 14
