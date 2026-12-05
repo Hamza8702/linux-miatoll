@@ -49,7 +49,7 @@ jobs:
 
       - name: Build Image and DTBs
         run: |
-          make O=out CC="ccache aarch64-linux-gnu-gcc" -j$(nproc) Image Image.gz dtbs
+          make O=out CC="ccache aarch64-linux-gnu-gcc" -j$(nproc)
 
       - name: Zip out/arch/arm64/boot directory
         run: |
