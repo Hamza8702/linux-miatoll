@@ -44,7 +44,7 @@ jobs:
       - name: Configure kernel (defconfig + sm7125.config)
         run: |
           mkdir -p out
-          make O=out defconfig sm7125.config
+          make O=out miatoll.config
           make O=out olddefconfig
 
       - name: Build Image and DTBs
