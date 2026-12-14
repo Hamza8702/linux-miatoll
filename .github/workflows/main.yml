@@ -1,4 +1,4 @@
-name: Build SM7125 Miatoll Kernel
+name: Build SM7125 Miatoll 6.14.7 Kernel
 
 on:
   workflow_dispatch:
